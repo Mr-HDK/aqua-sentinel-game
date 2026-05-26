@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aqua Sentinel VR</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" aria-label="Aqua Sentinel VR game">
+      <canvas id="game-canvas" aria-label="3D climate and water awareness game"></canvas>
+
+      <section class="hud top-hud" aria-label="mission status">
+        <div>
+          <p class="kicker">Aqua Sentinel VR</p>
+          <h1>Restore the watershed</h1>
+        </div>
+        <div class="mission-pill" id="mission-time">03:00</div>
+      </section>
+
+      <section class="hud metrics" aria-label="environment metrics">
+        <article>
+          <span>Clean Water</span>
+          <strong id="water-score">0%</strong>
+        </article>
+        <article>
+          <span>Heat Stress</span>
+          <strong id="heat-score">72%</strong>
+        </article>
+        <article>
+          <span>Leaks Fixed</span>
+          <strong id="repair-score">0/5</strong>
+        </article>
+      </section>
+
+      <section class="hud briefing" id="briefing" aria-live="polite">
+        <p id="message">Pilot the purifier drone. Collect blue water cores, avoid smog, and repair all five beacons.</p>
+      </section>
+
+      <section class="hud controls" aria-label="controls">
+        <span>WASD / Arrows</span>
+        <span>Move</span>
+        <span>Mouse</span>
+        <span>Look</span>
+        <span>Space</span>
+        <span>Pulse</span>
+      </section>
+
+      <button class="start-button" id="start-button" type="button">
+        <span>Start Mission</span>
+      </button>
+
+      <div class="reticle" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="scanlines" aria-hidden="true"></div>
+    </main>
+
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
