@@ -34,7 +34,8 @@
       </section>
 
       <section class="hud briefing" id="briefing" aria-live="polite">
-        <p id="message">Pilot the purifier drone. Collect blue water cores, avoid smog, and repair all five beacons.</p>
+        <strong id="objective">Boot sequence: stabilize the watershed network.</strong>
+        <p id="message">Pilot the purifier drone. Gather clean water, avoid heat-smog, and restore the five climate resilience nodes.</p>
       </section>
 
       <section class="hud controls" aria-label="controls">
@@ -44,6 +45,18 @@
         <span>Look</span>
         <span>Space</span>
         <span>Pulse</span>
+      </section>
+
+      <section class="hud pulse-panel" aria-label="tool status">
+        <span>Purifier Pulse</span>
+        <strong id="pulse-status">Ready</strong>
+      </section>
+
+      <section class="hud field-log" aria-label="field log">
+        <span>Field Log</span>
+        <ul id="field-log-list">
+          <li>Find data buoys to decode the watershed story.</li>
+        </ul>
       </section>
 
       <button class="start-button" id="start-button" type="button">

@@ -14,7 +14,9 @@ Then open `http://localhost:4173`.
 
 ## Goal
 
-Collect blue water cores, avoid smog clouds, and repair all five watershed beacons before time runs out. The game uses WebGL graphics and Web Audio sound effects, so click **Start Mission** before playing.
+Collect blue water cores, avoid smog clouds, repair all five watershed beacons, and find data buoys that reveal the story behind water resilience. The game uses WebGL graphics and Web Audio sound effects, so click **Start Mission** before playing.
+
+The audio is event-driven: short water, sonar, pulse, repair, and warning sounds play around the mission instead of a constant background drone.
 
 ## Controls
 

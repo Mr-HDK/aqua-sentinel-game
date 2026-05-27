@@ -6,14 +6,72 @@ const waterScore = document.querySelector("#water-score");
 const heatScore = document.querySelector("#heat-score");
 const repairScore = document.querySelector("#repair-score");
 const missionTime = document.querySelector("#mission-time");
+const objective = document.querySelector("#objective");
 const message = document.querySelector("#message");
+const pulseStatus = document.querySelector("#pulse-status");
+const fieldLogList = document.querySelector("#field-log-list");
 
 const facts = [
-  "Tiny repairs matter: leaks can waste thousands of liters of treated water each year.",
-  "Wetlands behave like living filters, slowing floods and cleaning runoff before it reaches rivers.",
-  "Lower heat means lower evaporation. Shade, trees, and efficient energy help protect water supplies.",
-  "Pollution travels downstream. Keeping trash and chemicals out of drains protects whole watersheds.",
-  "Saving water also saves energy because pumping, heating, and cleaning water all use power."
+  "Every blue core is treated water recovered before it becomes wasted energy.",
+  "Smog adds heat. Heat steals water through evaporation and makes drought harder to survive.",
+  "A city that repairs leaks protects rivers before it asks people to use less.",
+  "Wetlands are infrastructure too: they slow floods, filter runoff, and shelter biodiversity.",
+  "Climate action is not one heroic switch. It is thousands of systems wasting less together."
+];
+
+const beaconMissions = [
+  {
+    name: "Leak District",
+    label: "LEAK NODE",
+    repaired: "Leak District sealed. Saving water also saves the energy used to pump and clean it."
+  },
+  {
+    name: "Wetland Filter",
+    label: "WETLAND",
+    repaired: "Wetland Filter restored. Natural buffers turn floodwater into slower, cleaner water."
+  },
+  {
+    name: "Cooling Canopy",
+    label: "CANOPY",
+    repaired: "Cooling Canopy online. Shade lowers heat stress and helps soil hold moisture."
+  },
+  {
+    name: "Runoff Gate",
+    label: "RUNOFF",
+    repaired: "Runoff Gate cleaned. What enters the drain enters the watershed."
+  },
+  {
+    name: "Reuse Hub",
+    label: "REUSE HUB",
+    repaired: "Reuse Hub activated. Reuse turns yesterday's water into tomorrow's resilience."
+  }
+];
+
+const fieldNotes = [
+  {
+    title: "The Invisible Cost",
+    text: "Clean water is not just found. It is pumped, filtered, heated, cooled, and moved."
+  },
+  {
+    title: "Heat Multiplier",
+    text: "A hotter city loses more water and needs more energy. Shade is water infrastructure."
+  },
+  {
+    title: "Wetland Memory",
+    text: "Wetlands remember storms for us: they hold the surge, slow it down, and clean it."
+  },
+  {
+    title: "Runoff Chain",
+    text: "Oil, trash, and fertilizer do not vanish at the curb. They travel through the whole basin."
+  },
+  {
+    title: "Reuse Mindset",
+    text: "The future is not endless supply. It is smarter loops, less waste, and faster repairs."
+  },
+  {
+    title: "Shared Pressure",
+    text: "Individual choices help, but resilient water systems need cities, farms, industry, and policy moving together."
+  }
 ];
 
 const scene = new THREE.Scene();
@@ -32,8 +90,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const clock = new THREE.Clock();
 const player = {
   position: new THREE.Vector3(0, 4.4, 18),
+  velocity: new THREE.Vector3(),
   yaw: 0,
   pitch: -0.05,
+  strafeLean: 0,
   cleanWater: 0,
   heat: 72,
   repaired: 0,
@@ -48,9 +108,13 @@ const smog = [];
 const beacons = [];
 const rings = [];
 const particles = [];
+const noteBuoys = [];
+const collectedNotes = [];
 let audio;
 let factIndex = 0;
 let pulseCooldown = 0;
+let objectiveTimer = 0;
+let lastObjectiveText = "";
 
 const colors = {
   water: 0x46ecff,
@@ -62,7 +126,8 @@ const colors = {
 
 setupWorld();
 resize();
-showMessage("Pilot the purifier drone. Collect blue water cores, avoid smog, and repair all five beacons.");
+setObjective("Boot sequence: stabilize the watershed network.");
+showMessage("Pilot the purifier drone. Gather clean water, avoid heat-smog, and restore the five climate resilience nodes.");
 requestAnimationFrame(tick);
 
 startButton.addEventListener("click", () => {
@@ -71,7 +136,8 @@ startButton.addEventListener("click", () => {
   ensureAudio();
   audio.startAmbience();
   playTone("start");
-  showMessage("Mission live. Blue cores purify water. Orange smog raises heat stress.");
+  setObjective("Collect 18% clean water, then restore Leak District.");
+  showMessage("Mission live. You are not chasing points; you are rebuilding the system that keeps water usable.");
 });
 
 window.addEventListener("keydown", (event) => {
@@ -153,6 +219,7 @@ function setupWorld() {
   createBeaconNetwork();
   createDrops();
   createSmog();
+  createNoteBuoys();
   createParticles();
 }
 
@@ -194,6 +261,7 @@ function createBeaconNetwork() {
 
   positions.forEach((position, index) => {
     const group = new THREE.Group();
+    const mission = beaconMissions[index];
     const base = new THREE.Mesh(
       new THREE.CylinderGeometry(1.1, 1.5, 1.1, 8),
       new THREE.MeshStandardMaterial({ color: 0x173848, metalness: 0.4, roughness: 0.36 })
@@ -209,9 +277,22 @@ function createBeaconNetwork() {
     base.position.y = 0.55;
     tower.position.y = 2.6;
     core.position.y = 5.05;
-    group.add(base, tower, core);
+    const signal = new THREE.Mesh(
+      new THREE.TorusGeometry(1.85, 0.035, 8, 80),
+      new THREE.MeshBasicMaterial({ color: colors.coral, transparent: true, opacity: 0.62 })
+    );
+    signal.position.y = 5.05;
+    signal.rotation.x = Math.PI / 2;
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 8, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: colors.coral, transparent: true, opacity: 0.18 })
+    );
+    beam.position.y = 4;
+    const label = createBeaconLabel(mission.label);
+    label.position.y = 6.65;
+    group.add(base, tower, core, signal, beam, label);
     group.position.set(...position);
-    group.userData = { repaired: false, core, index };
+    group.userData = { repaired: false, core, signal, beam, label, index, mission };
     group.traverse((child) => {
       if (child.isMesh) {
         child.castShadow = true;
@@ -221,6 +302,33 @@ function createBeaconNetwork() {
     beacons.push(group);
     scene.add(group);
   });
+}
+
+function createBeaconLabel(text) {
+  const labelCanvas = document.createElement("canvas");
+  labelCanvas.width = 256;
+  labelCanvas.height = 80;
+  const ctx = labelCanvas.getContext("2d");
+  ctx.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+  ctx.fillStyle = "rgba(4, 18, 28, 0.72)";
+  ctx.strokeStyle = "rgba(94, 247, 255, 0.8)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(8, 12, 240, 52, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#eaffff";
+  ctx.font = "bold 24px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 128, 39);
+
+  const texture = new THREE.CanvasTexture(labelCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(5.4, 1.7, 1);
+  return sprite;
 }
 
 function createDrops() {
@@ -267,6 +375,37 @@ function createSmog() {
   }
 }
 
+function createNoteBuoys() {
+  const positions = [
+    [-38, 4.4, -8],
+    [-12, 6.2, -38],
+    [18, 5.1, -14],
+    [38, 4.6, 2],
+    [-18, 5.8, 32],
+    [12, 7, 42]
+  ];
+  const shellMaterial = new THREE.MeshStandardMaterial({
+    color: colors.amber,
+    emissive: colors.amber,
+    emissiveIntensity: 1.1,
+    metalness: 0.25,
+    roughness: 0.24
+  });
+  const lineMaterial = new THREE.MeshBasicMaterial({ color: colors.amber, transparent: true, opacity: 0.42 });
+
+  positions.forEach((position, index) => {
+    const group = new THREE.Group();
+    const shell = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), shellMaterial.clone());
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.025, 8, 64), lineMaterial.clone());
+    halo.rotation.x = Math.PI / 2;
+    group.add(shell, halo);
+    group.position.set(...position);
+    group.userData = { collected: false, index, note: fieldNotes[index] };
+    noteBuoys.push(group);
+    scene.add(group);
+  });
+}
+
 function createParticles() {
   const geometry = new THREE.BufferGeometry();
   const positions = [];
@@ -287,6 +426,7 @@ function tick() {
   updateMovement(delta);
   updateObjects(delta, elapsed);
   updateMission(delta);
+  updateAudio(delta);
   updateCamera();
   updateHud();
 
@@ -295,19 +435,22 @@ function tick() {
 }
 
 function updateMovement(delta) {
-  if (!player.active || player.won) return;
-
   const forward = Number(keys.has("w") || keys.has("arrowup")) - Number(keys.has("s") || keys.has("arrowdown"));
   const strafe = Number(keys.has("d") || keys.has("arrowright")) - Number(keys.has("a") || keys.has("arrowleft"));
   const vertical = Number(keys.has("e")) - Number(keys.has("q"));
   const speed = keys.has("shift") ? 20 : 12;
   const direction = new THREE.Vector3(strafe, vertical * 0.5, -forward);
+  const desiredVelocity = new THREE.Vector3();
 
-  if (direction.lengthSq() > 0) {
+  if (player.active && !player.won && direction.lengthSq() > 0) {
     direction.normalize();
     direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), player.yaw);
-    player.position.addScaledVector(direction, speed * delta);
+    desiredVelocity.copy(direction).multiplyScalar(speed);
   }
+
+  player.velocity.lerp(desiredVelocity, 1 - Math.pow(0.001, delta));
+  player.position.addScaledVector(player.velocity, delta);
+  player.strafeLean = THREE.MathUtils.lerp(player.strafeLean, strafe, 1 - Math.pow(0.02, delta));
 
   player.position.x = THREE.MathUtils.clamp(player.position.x, -58, 58);
   player.position.y = THREE.MathUtils.clamp(player.position.y, 2.2, 18);
@@ -319,7 +462,7 @@ function updateCamera() {
   camera.rotation.order = "YXZ";
   camera.rotation.y = player.yaw;
   camera.rotation.x = player.pitch;
-  camera.rotation.z = Math.sin(clock.elapsedTime * 1.7) * 0.01;
+  camera.rotation.z = Math.sin(clock.elapsedTime * 1.7) * 0.008 - player.strafeLean * 0.045;
 }
 
 function updateObjects(delta, elapsed) {
@@ -328,7 +471,12 @@ function updateObjects(delta, elapsed) {
     drop.rotation.x += delta * 1.8;
     drop.rotation.y += delta * 2.4;
     drop.position.y += Math.sin(elapsed * 2.4 + drop.userData.bob) * delta * 0.45;
-    if (player.active && drop.position.distanceTo(player.position) < 2.15) {
+    const dropDistance = drop.position.distanceTo(player.position);
+    if (player.active && dropDistance < 6.5) {
+      const pull = player.position.clone().sub(drop.position).normalize();
+      drop.position.addScaledVector(pull, delta * (7 - dropDistance) * 1.25);
+    }
+    if (player.active && dropDistance < 2.25) {
       collectDrop(drop);
     }
   });
@@ -346,10 +494,31 @@ function updateObjects(delta, elapsed) {
     }
   });
 
+  noteBuoys.forEach((buoy) => {
+    if (buoy.userData.collected) return;
+    buoy.rotation.y -= delta * 1.2;
+    buoy.rotation.x = Math.sin(elapsed * 1.8 + buoy.userData.index) * 0.18;
+    const halo = buoy.children[1];
+    halo.rotation.z += delta * 1.9;
+    halo.material.opacity = 0.34 + Math.sin(elapsed * 3 + buoy.userData.index) * 0.1;
+    if (player.active && buoy.position.distanceTo(player.position) < 2.75) {
+      collectNote(buoy);
+    }
+  });
+
   beacons.forEach((beacon) => {
     const core = beacon.userData.core;
+    const signal = beacon.userData.signal;
+    const beam = beacon.userData.beam;
     core.rotation.y += delta * 1.5;
     core.position.y = 5.05 + Math.sin(elapsed * 2 + beacon.userData.index) * 0.22;
+    signal.rotation.z += delta * (1.1 + beacon.userData.index * 0.08);
+    const isNext = beacon === getNextBeacon();
+    const ready = player.cleanWater >= 18;
+    signal.material.opacity = beacon.userData.repaired ? 0.22 : isNext ? 0.85 + Math.sin(elapsed * 4) * 0.12 : 0.4;
+    signal.material.color.setHex(beacon.userData.repaired ? colors.teal : ready && isNext ? colors.amber : colors.coral);
+    beam.material.color.setHex(beacon.userData.repaired ? colors.teal : isNext ? colors.amber : colors.coral);
+    beam.material.opacity = beacon.userData.repaired ? 0.12 : isNext ? 0.28 : 0.12;
     if (!beacon.userData.repaired && player.active && player.cleanWater >= 18 && beacon.position.distanceTo(player.position) < 5) {
       repairBeacon(beacon);
     }
@@ -365,6 +534,7 @@ function updateObjects(delta, elapsed) {
   });
 
   pulseCooldown = Math.max(0, pulseCooldown - delta);
+  updateObjective(delta);
 }
 
 function updateMission(delta) {
@@ -374,14 +544,16 @@ function updateMission(delta) {
 
   if (player.seconds <= 0 && player.repaired < 5) {
     player.active = false;
-    showMessage("Mission ended. The watershed still needs help. Restart the page and try a faster repair route.");
+    setObjective("Mission ended: resilience network incomplete.");
+    showMessage("The lesson is harsh but useful: delayed repairs make every later climate shock more expensive.");
     playTone("fail");
   }
 
   if (player.repaired === 5 && !player.won) {
     player.won = true;
     player.active = false;
-    showMessage("Watershed restored. Clean water, lower heat, healthier cities. That is climate action you can see.");
+    setObjective("Watershed restored: five linked systems working together.");
+    showMessage("Clean water, lower heat, healthier neighborhoods. The message is simple: protect the system before the crisis.");
     playTone("win");
   }
 }
@@ -398,6 +570,17 @@ function collectDrop(drop) {
   }
 }
 
+function collectNote(buoy) {
+  buoy.userData.collected = true;
+  buoy.visible = false;
+  collectedNotes.push(buoy.userData.note);
+  player.seconds = Math.min(210, player.seconds + 8);
+  playTone("note");
+  addFieldLog(buoy.userData.note);
+  setObjective(`Field Log ${collectedNotes.length}/${fieldNotes.length}: ${buoy.userData.note.title}`);
+  showMessage(`${buoy.userData.note.text} You gained a few seconds because better knowledge prevents wasted action.`);
+}
+
 function repairBeacon(beacon) {
   beacon.userData.repaired = true;
   player.repaired += 1;
@@ -405,9 +588,11 @@ function repairBeacon(beacon) {
   beacon.userData.core.material.color.setHex(colors.teal);
   beacon.userData.core.material.emissive.setHex(colors.teal);
   beacon.userData.core.material.emissiveIntensity = 2.4;
+  beacon.userData.signal.material.color.setHex(colors.teal);
+  beacon.userData.beam.material.color.setHex(colors.teal);
   createRepairBurst(beacon.position);
   playTone("repair");
-  showMessage(`Beacon ${player.repaired}/5 repaired. Reused water and protected wetlands make communities more resilient.`);
+  showMessage(beacon.userData.mission.repaired);
 }
 
 function createRepairBurst(position) {
@@ -440,7 +625,7 @@ function triggerPulse() {
   if (!player.active || pulseCooldown > 0) return;
   pulseCooldown = 1.4;
   playTone("pulse");
-  showMessage("Purifier pulse sent. Smog clouds are pushed away for a moment.");
+  showMessage("Purifier pulse sent. The fastest way through a crisis is often making space to breathe.");
   smog.forEach((cloud) => {
     const away = cloud.position.clone().sub(player.position);
     const distance = away.length();
@@ -455,10 +640,49 @@ function updateHud() {
   waterScore.textContent = `${Math.round(player.cleanWater)}%`;
   heatScore.textContent = `${Math.round(player.heat)}%`;
   repairScore.textContent = `${player.repaired}/5`;
+  pulseStatus.textContent = pulseCooldown <= 0 ? "Ready" : `${pulseCooldown.toFixed(1)}s`;
   const seconds = Math.ceil(player.seconds);
   const minutes = Math.floor(seconds / 60);
   const remainder = String(seconds % 60).padStart(2, "0");
   missionTime.textContent = `${minutes}:${remainder}`;
+}
+
+function addFieldLog(note) {
+  if (collectedNotes.length === 1) {
+    fieldLogList.textContent = "";
+  }
+  const item = document.createElement("li");
+  item.textContent = `${note.title}: ${note.text}`;
+  fieldLogList.prepend(item);
+  while (fieldLogList.children.length > 3) {
+    fieldLogList.lastElementChild.remove();
+  }
+}
+
+function updateObjective(delta = 0) {
+  if (player.won || !player.active) return;
+  objectiveTimer -= delta;
+  if (objectiveTimer > 0) return;
+  objectiveTimer = 0.35;
+  const nextBeacon = getNextBeacon();
+  if (!nextBeacon) return;
+  const distance = Math.max(0, Math.round(player.position.distanceTo(nextBeacon.position) - 4));
+  const needed = Math.max(0, Math.ceil(18 - player.cleanWater));
+  if (needed > 0) {
+    setObjective(`Collect ${needed}% more clean water for ${nextBeacon.userData.mission.name}.`);
+    return;
+  }
+  setObjective(`Restore ${nextBeacon.userData.mission.name}: ${distance}m ahead.`);
+}
+
+function getNextBeacon() {
+  return beacons.find((beacon) => !beacon.userData.repaired);
+}
+
+function setObjective(text) {
+  if (text === lastObjectiveText) return;
+  lastObjectiveText = text;
+  objective.textContent = text;
 }
 
 function showMessage(text) {
@@ -482,36 +706,66 @@ function ensureAudio() {
   if (audio) return;
   const context = new AudioContext();
   const master = context.createGain();
-  master.gain.value = 0.42;
+  master.gain.value = 0.5;
   master.connect(context.destination);
-
-  const ambience = context.createGain();
-  ambience.gain.value = 0;
-  ambience.connect(master);
-
-  const low = context.createOscillator();
-  low.type = "sine";
-  low.frequency.value = 72;
-  low.connect(ambience);
-  low.start();
-
-  const shimmer = context.createOscillator();
-  shimmer.type = "triangle";
-  shimmer.frequency.value = 188;
-  const shimmerGain = context.createGain();
-  shimmerGain.gain.value = 0.08;
-  shimmer.connect(shimmerGain);
-  shimmerGain.connect(ambience);
-  shimmer.start();
 
   audio = {
     context,
     master,
+    ambienceActive: false,
+    ambientTimer: 0,
     startAmbience() {
       context.resume();
-      ambience.gain.linearRampToValueAtTime(0.18, context.currentTime + 1.2);
+      this.ambienceActive = true;
+      this.ambientTimer = 0.2;
     }
   };
+}
+
+function updateAudio(delta) {
+  if (!audio || !audio.ambienceActive || !player.active) return;
+  audio.ambientTimer -= delta;
+  if (audio.ambientTimer > 0) return;
+  playAmbientGesture();
+  audio.ambientTimer = THREE.MathUtils.randFloat(3.8, 7.5);
+}
+
+function playAmbientGesture() {
+  if (!audio) return;
+  const roll = Math.random();
+  if (roll < 0.45) {
+    playTone("sonar");
+    return;
+  }
+  playWaterNoise();
+}
+
+function playWaterNoise() {
+  if (!audio) return;
+  const context = audio.context;
+  const now = context.currentTime;
+  const bufferSize = Math.floor(context.sampleRate * 0.34);
+  const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i += 1) {
+    const fade = 1 - i / bufferSize;
+    data[i] = (Math.random() * 2 - 1) * fade * fade;
+  }
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  const filter = context.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = THREE.MathUtils.randFloat(520, 920);
+  filter.Q.value = 0.8;
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.master);
+  source.start(now);
+  source.stop(now + 0.36);
 }
 
 function playTone(type) {
@@ -524,9 +778,11 @@ function playTone(type) {
   const settings = {
     start: [160, 320, 0.22, "sawtooth"],
     collect: [620, 940, 0.16, "sine"],
+    note: [520, 1180, 0.34, "triangle"],
     repair: [260, 720, 0.48, "triangle"],
     pulse: [120, 80, 0.32, "square"],
     damage: [90, 55, 0.18, "sawtooth"],
+    sonar: [420, 260, 0.55, "sine"],
     win: [300, 880, 0.9, "triangle"],
     fail: [130, 65, 0.7, "sawtooth"]
   }[type];
