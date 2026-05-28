@@ -1,6 +1,6 @@
-# Aqua Sentinel VR
+# Aqua Sentinel
 
-A browser-based 3D climate and water awareness game.
+A browser-based 3D climate and water awareness game. The current working version is **V2**, a complete short run where the player explores a watershed town, talks with residents, takes visible action, and receives an ending based on choices.
 
 ## Play
 
@@ -14,14 +14,14 @@ Then open `http://localhost:4173`.
 
 ## Goal
 
-Collect blue water cores, avoid smog clouds, repair all five watershed beacons, and find data buoys that reveal the story behind water resilience. The game uses WebGL graphics and Web Audio sound effects, so click **Start Mission** before playing.
+Walk through the town square, residential street, farm garden, riverbank, wetland, and reuse station. The goal is to meet people, unlock action leads, complete actions that affect Water Health, Heat Risk, Pollution, Community Trust, and Preparedness, then review the watershed for an ending grade.
 
-The audio is event-driven: short water, sonar, pulse, repair, and warning sounds play around the mission instead of a constant background drone.
+Actions include fixing a leak, planting shade, cleaning and sampling the riverbank, restoring wetland plants, installing reuse barrels, and holding a community water meeting.
+
+Endings include Crisis Ignored, Short-Term Fixes Only, Community Improving, and Resilient Watershed.
 
 ## Controls
 
 - `WASD` or arrow keys: move
-- Mouse: look around after clicking the canvas
-- `Space`: purifier pulse
-- `Shift`: move faster
-- `Q` / `E`: descend / ascend
+- `Shift`: jog
+- `E` or click the scene: talk to a nearby person, complete a nearby action marker, or inspect the current zone
