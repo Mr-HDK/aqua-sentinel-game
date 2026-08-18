@@ -1,103 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aqua Sentinel V2</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071411" />
+    <meta name="description" content="Aqua Sentinel V3 - an immersive watershed resilience adventure." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2363e1ce' d='M16 2C12 9 6 14 6 21a10 10 0 0 0 20 0C26 14 20 9 16 2Z'/%3E%3C/svg%3E" />
+    <title>Aqua Sentinel V3</title>
   </head>
   <body>
-    <main id="app" aria-label="Aqua Sentinel V2 game">
-      <canvas id="game-canvas" tabindex="0" aria-label="3D character-driven water and climate awareness game"></canvas>
-
-      <section class="hud top-hud" aria-label="mission status">
-        <div>
-          <p class="kicker">Aqua Sentinel V2</p>
-          <h1>Walk the watershed</h1>
-        </div>
-        <div class="mission-pill" id="mission-time">V2</div>
-      </section>
-
-      <section class="hud metrics" aria-label="environment metrics">
-        <article>
-          <span>Water Health</span>
-          <strong id="water-score">0%</strong>
-        </article>
-        <article>
-          <span>Heat Risk</span>
-          <strong id="heat-score">72%</strong>
-        </article>
-        <article>
-          <span>Pollution</span>
-          <strong id="repair-score">0/5</strong>
-        </article>
-        <article>
-          <span>Community Trust</span>
-          <strong id="trust-score">0%</strong>
-        </article>
-        <article>
-          <span>Preparedness</span>
-          <strong id="prepared-score">0%</strong>
-        </article>
-      </section>
-
-      <section class="hud briefing" id="briefing" aria-live="polite">
-        <strong id="objective">Objective: build a resilient watershed.</strong>
-        <p id="message">Talk, choose priorities, complete actions, then review the town's resilience when you are ready.</p>
-      </section>
-
-      <section class="hud controls" aria-label="controls">
-        <span>WASD / Arrows</span>
-        <span>Move</span>
-        <span>Shift</span>
-        <span>Jog</span>
-        <span>E / Click</span>
-        <span>Talk / Act</span>
-      </section>
-
-      <section class="hud pulse-panel" aria-label="tool status">
-        <span>Current Zone</span>
-        <strong id="pulse-status">Town Square</strong>
-      </section>
-
-      <button class="review-button is-hidden" id="review-button" type="button">Review Watershed</button>
-
-      <section class="hud field-log" aria-label="field log">
-        <span>Action Leads</span>
-        <ul id="field-log-list">
-          <li>Talk to people, then complete action markers around the watershed.</li>
-        </ul>
-      </section>
-
-      <section class="dialogue-panel is-hidden" id="dialogue-panel" aria-label="conversation" aria-live="polite">
-        <div>
-          <span id="dialogue-role">Resident</span>
-          <strong id="dialogue-name">Name</strong>
-        </div>
-        <p id="dialogue-text">Conversation text.</p>
-        <div class="dialogue-choices" id="dialogue-choices"></div>
-      </section>
-
-      <section class="end-panel is-hidden" id="end-panel" aria-label="mission summary" aria-live="polite">
-        <p id="ending-kicker">Watershed Review</p>
-        <h2 id="ending-title">Community Improving</h2>
-        <p id="ending-summary">Summary text.</p>
-        <div class="ending-stats" id="ending-stats"></div>
-        <div class="ending-actions">
-          <button id="continue-button" type="button">Keep Exploring</button>
-          <button id="restart-button" type="button">Restart Run</button>
-        </div>
-      </section>
-
-      <button class="start-button" id="start-button" type="button">
-        <span>Start V2</span>
-      </button>
-
-      <div class="reticle" aria-hidden="true"></div>
-      <div class="vignette" aria-hidden="true"></div>
-      <div class="scanlines" aria-hidden="true"></div>
-    </main>
-
-    <script type="module" src="./game.js?v=v2"></script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
