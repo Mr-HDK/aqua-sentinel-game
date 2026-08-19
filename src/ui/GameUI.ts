@@ -1,5 +1,5 @@
 import { actions, missions, npcs, zoneNames } from "../content/gameContent";
-import type { EndingDefinition, GameState, InteractionTarget, NpcDefinition, ScenarioId } from "../types";
+import type { CameraMode, EndingDefinition, GameState, InteractionTarget, NpcDefinition, ScenarioId } from "../types";
 
 interface UIHandlers {
   start: (scenario: ScenarioId) => void;
@@ -9,6 +9,7 @@ interface UIHandlers {
   resume: () => void;
   continueExploring: () => void;
   restart: (scenario: ScenarioId) => void;
+  camera: () => void;
   settings: (key: "muted" | "hints" | "quality" | "reducedMotion", value: boolean | string) => void;
 }
 
@@ -81,6 +82,20 @@ export class GameUI {
 
   setZone(zone: string): void {
     this.text("#zone-name", zone.toUpperCase());
+  }
+
+  setCameraMode(mode: CameraMode): void {
+    const firstPerson = mode === "first-person";
+    const button = this.get<HTMLButtonElement>("#camera-toggle");
+    if (button) {
+      button.textContent = firstPerson ? "3P" : "1P";
+      button.title = firstPerson ? "Switch to third-person view (V)" : "Switch to first-person view (V)";
+      button.setAttribute("aria-label", button.title);
+    }
+    const touchButton = this.get<HTMLButtonElement>("#touch-view");
+    if (touchButton) touchButton.textContent = firstPerson ? "3P" : "1P";
+    this.get("#first-person-reticle")?.classList.toggle("is-visible", firstPerson);
+    this.get("#game-canvas")?.setAttribute("aria-label", `Interactive ${firstPerson ? "first" : "third"}-person watershed world`);
   }
 
   setInteraction(target: InteractionTarget | null): void {
@@ -209,6 +224,7 @@ export class GameUI {
           <div class="brand-block"><span>AQUA SENTINEL</span><strong>WATERSHED / V3</strong></div>
           <div class="chapter-block"><span id="chapter-number">ACT 01</span><strong id="chapter-title">The Warning</strong></div>
           <div class="header-actions">
+            <button id="camera-toggle" class="icon-button view-button" title="Switch to first-person view (V)" aria-label="Switch to first-person view (V)">1P</button>
             <button id="checklist-toggle" class="icon-button" title="Field checklist" aria-label="Field checklist">☷</button>
             <button id="settings-toggle" class="icon-button" title="Settings" aria-label="Settings">⚙</button>
           </div>
@@ -229,6 +245,7 @@ export class GameUI {
         </section>
 
         <div id="interaction-prompt" class="interaction-prompt"><kbd>E</kbd><span id="interaction-label">Talk</span></div>
+        <div id="first-person-reticle" class="first-person-reticle" aria-hidden="true"><i></i></div>
         <button id="review-button" class="review-button">RUN STORM REVIEW <span>→</span></button>
 
         <aside id="checklist" class="side-panel is-hidden" aria-label="Field checklist">
@@ -242,7 +259,7 @@ export class GameUI {
           <label><span>World hints</span><input id="setting-hints" type="checkbox" checked><i></i></label>
           <label><span>Reduced motion</span><input id="setting-motion" type="checkbox"><i></i></label>
           <label class="select-row"><span>Graphics</span><select id="setting-quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
-          <div class="controls-reference"><b>CONTROLS</b><span>WASD / Arrows — Move</span><span>Drag mouse — Orbit camera</span><span>Shift — Sprint</span><span>E — Talk / Act</span><span>Esc — Pause</span></div>
+          <div class="controls-reference"><b>CONTROLS</b><span>WASD / Arrows — Move</span><span>Drag mouse — Look around</span><span>V — First / third person</span><span>Shift — Sprint</span><span>E — Talk / Act</span><span>Esc — Pause</span></div>
         </aside>
 
         <section id="dialogue" class="dialogue is-hidden" aria-live="polite">
@@ -262,7 +279,7 @@ export class GameUI {
         <div id="chapter-overlay" class="chapter-overlay"><span id="chapter-overlay-number">ACT 02</span><h2 id="chapter-overlay-title">Shared Decisions</h2></div>
         <div id="toast" class="toast"><span id="toast-title">UPDATE</span><p id="toast-body"></p></div>
 
-        <div id="touch-controls" class="touch-controls is-hidden"><div id="joystick-zone" class="joystick-zone"><div id="joystick-knob"></div></div><button id="touch-interact">ACT</button><button id="touch-pause">Ⅱ</button></div>
+        <div id="touch-controls" class="touch-controls is-hidden"><div id="joystick-zone" class="joystick-zone"><div id="joystick-knob"></div></div><button id="touch-interact">ACT</button><button id="touch-view" aria-label="Switch camera view">1P</button><button id="touch-pause">Ⅱ</button></div>
       </main>`;
   }
 
@@ -279,6 +296,7 @@ export class GameUI {
     });
     this.get("#checklist-toggle")?.addEventListener("click", () => this.get("#checklist")?.classList.toggle("is-hidden"));
     this.get("#settings-toggle")?.addEventListener("click", () => this.get("#settings")?.classList.toggle("is-hidden"));
+    this.get("#camera-toggle")?.addEventListener("click", () => this.handlers?.camera());
     document.querySelectorAll<HTMLElement>("[data-close]").forEach((button) => button.addEventListener("click", () => this.get(`#${button.dataset.close}`)?.classList.add("is-hidden")));
     this.get("#dialogue-choices")?.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");

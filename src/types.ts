@@ -4,6 +4,7 @@ export type MeterKey = "waterHealth" | "heatRisk" | "pollution" | "trust" | "pre
 export type Chapter = 1 | 2 | 3;
 export type GraphicsQuality = "low" | "medium" | "high";
 export type ScenarioId = "story" | "drought" | "spill" | "flood";
+export type CameraMode = "third-person" | "first-person";
 
 export interface Meters {
   waterHealth: number;
@@ -113,6 +114,7 @@ export interface InputSnapshot {
   sprint: boolean;
   interact: boolean;
   pause: boolean;
+  toggleView: boolean;
 }
 
 export interface InputProvider {
@@ -124,6 +126,9 @@ export interface CameraController {
   update(delta: number, target: Vector3): void;
   applyLookDelta(delta: Vector2): void;
   focus(target: Vector3, duration?: number): void;
+  getForward(): Vector3;
+  getMode(): CameraMode;
+  setMode(mode: CameraMode): void;
 }
 
 export interface InteractionTarget {

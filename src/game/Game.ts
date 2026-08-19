@@ -86,6 +86,7 @@ export class Game {
       resume: () => this.setPaused(false),
       continueExploring: () => this.continueExploring(),
       restart: (scenario) => this.restart(scenario),
+      camera: () => this.toggleCameraMode(),
       settings: (key, value) => this.updateSetting(key, value)
     });
   }
@@ -123,6 +124,7 @@ export class Game {
     }
     const snapshot = this.input.update();
     if (snapshot.pause && this.state.started && !this.modalOpen && !this.endingOpen) this.setPaused(!this.paused);
+    if (snapshot.toggleView && this.state.started && !this.modalOpen && !this.endingOpen) this.toggleCameraMode();
     this.cameraController.applyLookDelta(snapshot.cameraDelta);
 
     const canPlay = this.state.started && !this.paused && !this.modalOpen && !this.endingOpen;
@@ -276,6 +278,21 @@ export class Game {
     this.world.setActive(!paused);
     this.ui.showPause(paused);
     this.clock.getDelta();
+  }
+
+  private toggleCameraMode(): void {
+    if (!this.cameraController || !this.state.started) return;
+    const nextMode = this.cameraController.getMode() === "third-person" ? "first-person" : "third-person";
+    this.cameraController.setMode(nextMode);
+    this.world.setPlayerFirstPerson(nextMode === "first-person");
+    this.ui.setCameraMode(nextMode);
+    this.events.emit("sound", { cue: "choice" });
+    this.events.emit("message", {
+      title: nextMode === "first-person" ? "FIRST-PERSON VIEW" : "THIRD-PERSON VIEW",
+      body: nextMode === "first-person"
+        ? "Move through the watershed at eye level. Press V to step back."
+        : "Field camera restored. Press V for first-person view."
+    });
   }
 
   private configureRenderer(): void {

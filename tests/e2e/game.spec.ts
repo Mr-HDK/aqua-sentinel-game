@@ -18,6 +18,12 @@ test("loads, enters the watershed, and opens field UI", async ({ page }, testInf
   await expect(page.locator("#objective-text")).toContainText("Speak with 3 residents");
   await expect(page.locator("#game-canvas")).toBeVisible();
 
+  await page.keyboard.press("v");
+  await expect(page.locator("#first-person-reticle")).toHaveClass(/is-visible/);
+  await expect(page.locator("#camera-toggle")).toHaveText("3P");
+  await page.keyboard.press("v");
+  await expect(page.locator("#first-person-reticle")).not.toHaveClass(/is-visible/);
+
   await page.keyboard.down("w");
   await page.waitForTimeout(650);
   await page.keyboard.up("w");

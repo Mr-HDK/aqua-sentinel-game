@@ -1,6 +1,8 @@
 # Aqua Sentinel V3
 
-An immersive third-person browser game about water awareness, climate adaptation, and collective action. V3 rebuilds the original prototype with a modular TypeScript architecture, procedural PBR-style assets, Rapier collision, a data-driven campaign, responsive controls, and a VR-ready platform boundary.
+An immersive browser game for raising awareness about water stewardship, climate adaptation, and collective action. Explore the watershed in first or third person, meet residents with competing priorities, and see how local decisions reshape the whole community.
+
+V3 uses a modular TypeScript architecture, procedural PBR-style assets, Rapier collision, a data-driven campaign, responsive controls, and a VR-ready platform boundary.
 
 ## Run locally
 
@@ -22,11 +24,12 @@ Choices affect Water Health, Heat Safety, Clean Water, Community Trust, and Prep
 ## Controls
 
 - `WASD` or arrow keys: move
-- Mouse drag: orbit the camera
+- Mouse drag: look around
+- `V`: switch between first- and third-person view
 - `Shift`: sprint
 - `E` or `Enter`: talk or act
 - `Escape`: pause
-- Touch devices: virtual joystick, camera drag, and action button
+- Touch devices: virtual joystick, camera drag, action, pause, and camera-view buttons
 
 ## Verification
 

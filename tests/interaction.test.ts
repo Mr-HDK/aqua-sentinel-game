@@ -6,7 +6,7 @@ import { Vector2 } from "three";
 
 class MockXrInput implements InputProvider {
   update(): InputSnapshot {
-    return { movement: new Vector2(), cameraDelta: new Vector2(), sprint: false, interact: true, pause: false };
+    return { movement: new Vector2(), cameraDelta: new Vector2(), sprint: false, interact: true, pause: false, toggleView: false };
   }
   dispose(): void {}
 }

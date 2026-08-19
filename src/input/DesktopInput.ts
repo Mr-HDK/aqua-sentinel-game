@@ -9,6 +9,7 @@ export class DesktopInput implements InputProvider {
   private lastPointer = new Vector2();
   private interactQueued = false;
   private pauseQueued = false;
+  private toggleViewQueued = false;
   private joystickPointer: number | null = null;
   private joystickOrigin = new Vector2();
   private joystick = new Vector2();
@@ -36,11 +37,13 @@ export class DesktopInput implements InputProvider {
       cameraDelta: this.look.clone(),
       sprint: this.keys.has("shift") || this.joystick.length() > 0.88,
       interact: this.interactQueued,
-      pause: this.pauseQueued
+      pause: this.pauseQueued,
+      toggleView: this.toggleViewQueued
     };
     this.look.set(0, 0);
     this.interactQueued = false;
     this.pauseQueued = false;
+    this.toggleViewQueued = false;
     return snapshot;
   }
 
@@ -60,6 +63,7 @@ export class DesktopInput implements InputProvider {
       event.preventDefault();
     }
     if (key === "escape") this.pauseQueued = true;
+    if (key === "v") this.toggleViewQueued = true;
   };
 
   private onKeyUp = (event: KeyboardEvent): void => {
@@ -91,7 +95,8 @@ export class DesktopInput implements InputProvider {
     const knob = document.querySelector<HTMLElement>("#joystick-knob");
     const interact = document.querySelector<HTMLButtonElement>("#touch-interact");
     const pause = document.querySelector<HTMLButtonElement>("#touch-pause");
-    if (!zone || !knob || !interact || !pause) return;
+    const view = document.querySelector<HTMLButtonElement>("#touch-view");
+    if (!zone || !knob || !interact || !pause || !view) return;
 
     zone.addEventListener("pointerdown", (event) => {
       this.joystickPointer = event.pointerId;
@@ -114,6 +119,7 @@ export class DesktopInput implements InputProvider {
     zone.addEventListener("pointercancel", release);
     interact.addEventListener("pointerdown", () => { this.interactQueued = true; });
     pause.addEventListener("pointerdown", () => { this.pauseQueued = true; });
+    view.addEventListener("pointerdown", () => { this.toggleViewQueued = true; });
 
     this.canvas.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch" && event.isPrimary && this.joystickPointer === null) {

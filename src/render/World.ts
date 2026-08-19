@@ -71,8 +71,10 @@ export class WatershedWorld {
   private currentZone = "Town Center";
   private compactMode = false;
   private savedLabelVisibility = new Map<Sprite, boolean>();
+  private firstPersonLabelVisibility = new Map<Sprite, boolean>();
   private elapsed = 0;
   private active = true;
+  private firstPersonMode = false;
 
   constructor(
     private readonly scene: Scene,
@@ -115,6 +117,23 @@ export class WatershedWorld {
 
   setActive(active: boolean): void {
     this.active = active;
+  }
+
+  setPlayerFirstPerson(firstPerson: boolean): void {
+    this.player.body.visible = !firstPerson;
+    this.firstPersonMode = firstPerson;
+    if (firstPerson) {
+      this.scene.traverse((object) => {
+        if (!(object instanceof Sprite)) return;
+        this.firstPersonLabelVisibility.set(object, object.visible);
+        object.visible = false;
+      });
+      return;
+    }
+    if (!this.compactMode) {
+      this.firstPersonLabelVisibility.forEach((visible, sprite) => { sprite.visible = visible; });
+    }
+    this.firstPersonLabelVisibility.clear();
   }
 
   setChapter(chapter: number): void {
@@ -212,6 +231,11 @@ export class WatershedWorld {
     }
     this.savedLabelVisibility.forEach((visible, sprite) => { sprite.visible = visible; });
     this.savedLabelVisibility.clear();
+    if (this.firstPersonMode) {
+      this.scene.traverse((object) => {
+        if (object instanceof Sprite) object.visible = false;
+      });
+    }
   }
 
   surfaceAt(position: Vector3): "stone" | "soil" | "grass" {
@@ -595,24 +619,73 @@ export class WatershedWorld {
   private createPerson(primary: number, secondary: number, player: boolean): PlayerRig {
     const root = new Group();
     const body = new Group();
-    const torso = new Mesh(new CylinderGeometry(.36, .46, 1.15, 12), new MeshStandardMaterial({ color: primary, roughness: .62 }));
-    torso.position.y = 1.45;
+    const uniformMaterial = new MeshStandardMaterial({ color: primary, roughness: .68 });
+    const accentMaterial = new MeshStandardMaterial({ color: secondary, roughness: .72 });
+    const darkMaterial = new MeshStandardMaterial({ color: 0x17302e, roughness: .78 });
+    const skinMaterial = new MeshStandardMaterial({ color: player ? 0xb97955 : 0xc98f68, roughness: .76 });
+    const torso = new Mesh(new CylinderGeometry(.35, .43, 1.08, 12), uniformMaterial);
+    torso.position.y = 1.47;
     torso.castShadow = true;
-    const head = new Mesh(new SphereGeometry(.31, 16, 12), new MeshStandardMaterial({ color: player ? 0xb97955 : 0xc98f68, roughness: .72 }));
+    const shoulders = new Mesh(new BoxGeometry(.88, .22, .42), uniformMaterial);
+    shoulders.position.set(0, 1.87, 0);
+    shoulders.castShadow = true;
+    const neck = new Mesh(new CylinderGeometry(.12, .14, .22, 10), skinMaterial);
+    neck.position.y = 2.03;
+    const head = new Mesh(new SphereGeometry(.31, 18, 14), skinMaterial);
     head.position.y = 2.25;
     head.castShadow = true;
-    const pack = new Mesh(new BoxGeometry(.5, .75, .22), new MeshStandardMaterial({ color: secondary, roughness: .58 }));
-    pack.position.set(0, 1.45, .4);
-    const limbMaterial = new MeshStandardMaterial({ color: secondary, roughness: .76 });
-    const leftArm = new Mesh(new CylinderGeometry(.1, .12, .92, 8), limbMaterial);
+    const nose = new Mesh(new ConeGeometry(.055, .14, 8), skinMaterial);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, 2.24, .3);
+    const eyeMaterial = new MeshBasicMaterial({ color: 0x17211f });
+    const leftEye = new Mesh(new SphereGeometry(.028, 8, 6), eyeMaterial);
+    const rightEye = leftEye.clone();
+    leftEye.position.set(-.105, 2.33, .282);
+    rightEye.position.set(.105, 2.33, .282);
+    const leftVestStrip = new Mesh(new BoxGeometry(.055, .48, .035), accentMaterial);
+    const rightVestStrip = leftVestStrip.clone();
+    leftVestStrip.position.set(-.18, 1.58, .405);
+    rightVestStrip.position.set(.18, 1.58, .405);
+    const badge = new Mesh(new CircleGeometry(.065, 12), new MeshBasicMaterial({ color: 0xeff8e8 }));
+    badge.position.set(.1, 1.7, .427);
+    const leftArm = new Mesh(new CylinderGeometry(.1, .115, .9, 8), uniformMaterial);
     const rightArm = leftArm.clone();
-    leftArm.position.set(-.46, 1.45, 0);
-    rightArm.position.set(.46, 1.45, 0);
-    const leftLeg = new Mesh(new CylinderGeometry(.12, .14, .92, 8), limbMaterial);
+    leftArm.position.set(-.48, 1.43, 0);
+    rightArm.position.set(.48, 1.43, 0);
+    const leftHand = new Mesh(new SphereGeometry(.115, 10, 8), skinMaterial);
+    const rightHand = leftHand.clone();
+    leftHand.position.y = -.48;
+    rightHand.position.y = -.48;
+    leftArm.add(leftHand);
+    rightArm.add(rightHand);
+    const leftLeg = new Mesh(new CylinderGeometry(.12, .145, .9, 8), darkMaterial);
     const rightLeg = leftLeg.clone();
     leftLeg.position.set(-.2, .52, 0);
     rightLeg.position.set(.2, .52, 0);
-    body.add(torso, head, pack, leftArm, rightArm, leftLeg, rightLeg);
+    const leftBoot = new Mesh(new BoxGeometry(.25, .18, .42), darkMaterial);
+    const rightBoot = leftBoot.clone();
+    leftBoot.position.set(0, -.46, .08);
+    rightBoot.position.set(0, -.46, .08);
+    leftLeg.add(leftBoot);
+    rightLeg.add(rightBoot);
+    body.add(torso, shoulders, neck, head, nose, leftEye, rightEye, leftVestStrip, rightVestStrip, badge, leftArm, rightArm, leftLeg, rightLeg);
+    if (player) {
+      const packMaterial = new MeshStandardMaterial({ color: secondary, roughness: .82 });
+      const pack = new Mesh(new BoxGeometry(.54, .78, .25), packMaterial);
+      pack.position.set(0, 1.48, -.43);
+      pack.rotation.x = -.06;
+      pack.castShadow = true;
+      const packTop = new Mesh(new CylinderGeometry(.27, .27, .18, 10), packMaterial);
+      packTop.rotation.z = Math.PI / 2;
+      packTop.position.set(0, 1.86, -.43);
+      const leftStrap = new Mesh(new TorusGeometry(.29, .035, 6, 16, Math.PI), accentMaterial);
+      const rightStrap = leftStrap.clone();
+      leftStrap.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+      rightStrap.rotation.copy(leftStrap.rotation);
+      leftStrap.position.set(-.24, 1.55, -.03);
+      rightStrap.position.set(.24, 1.55, -.03);
+      body.add(pack, packTop, leftStrap, rightStrap);
+    }
     root.add(body);
     return { root, body, leftArm, rightArm, leftLeg, rightLeg };
   }
